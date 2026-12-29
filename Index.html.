@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XandeMine — Projetista Minecraft</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1711;--panel:#14251a;--line:#31513a;--lime:#a7ed65;--muted:#a9b9aa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f2f7ef;font:16px system-ui,Arial,sans-serif}
+header{padding:17px 18px;background:#101e15;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.brand{font-size:22px;font-weight:800}.brand span{color:var(--lime)}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:760px;margin:auto;padding:18px}.hero{padding:18px 0 12px}.hero h1{font-size:27px;margin:0 0 7px}.hero p{color:var(--muted);margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:15px 0}
+label{display:block;font-weight:650;margin:13px 0 7px}input,select,textarea{width:100%;background:#0c1911;color:#f4f8f1;border:1px solid #426048;border-radius:10px;padding:13px;font:inherit}textarea{min-height:95px;resize:vertical}
+button{border:0;border-radius:11px;background:var(--lime);color:#13200f;font-weight:800;font-size:16px;padding:14px 17px;width:100%;margin-top:16px}
+button.secondary{background:#243b2b;color:#eaf6e5;border:1px solid #52704f}
+.note{font-size:13px;color:var(--muted);line-height:1.5}.preview{min-height:230px;border:1px dashed #58745b;border-radius:12px;display:grid;place-items:center;text-align:center;padding:14px;color:var(--muted);background:#0b1710}
+.preview img{width:100%;height:auto;display:block;border-radius:9px}.hidden{display:none}.status{font-size:14px;color:var(--lime);margin-top:10px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.hero h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header><div class="brand">🟩 <span>Xande</span>Mine</div><div class="sub">Projetista de casas para Minecraft Bedrock</div></header>
+<main>
+<section class="hero"><h1>Projete sua próxima construção</h1><p>Descreva sua ideia e prepare um projeto visual para Minecraft.</p></section>
+<section class="card">
+<label for="name">Nome do projeto</label><input id="name" placeholder="Ex.: Minha casa na montanha">
+<div class="grid">
+<div><label for="style">Estilo</label><select id="style"><option>Medieval</option><option>Moderno</option><option>Fantasia</option><option>Rústico</option><option>Futurista</option><option>Cabana</option><option>Castelo</option><option>Survival</option></select></div>
+<div><label for="size">Tamanho</label><select id="size"><option>Pequena</option><option selected>Média</option><option>Grande</option><option>Gigante</option></select></div>
+</div>
+<label for="details">Como você quer a casa?</label><textarea id="details" placeholder="Ex.: dois andares, telhado alto, pedra escura, madeira, varanda, muitas janelas..."></textarea>
+<label for="extras">Detalhes adicionais</label><input id="extras" placeholder="Ex.: jardim, iluminação, lago">
+<button id="generate">Gerar projeto</button>
+<div id="status" class="status" role="status"></div>
+</section>
+<section class="card">
+<h2>Visualização da construção</h2>
+<div class="preview" id="preview">A imagem detalhada da casa aparecerá aqui quando a geração por IA estiver conectada.</div>
+<p class="note">A imagem final será uma referência visual. A planta e a lista de blocos precisarão de um detalhamento próprio para reproduzir a construção no jogo.</p>
+</section>
+<section class="card">
+<h2>Adicionar ao projeto</h2>
+<p class="note">Escolha um complemento para solicitar uma nova versão da construção.</p>
+<select id="addon"><option>Piscina</option><option>Garagem</option><option>Jardim</option><option>Varanda</option><option>Torre</option><option>Porão</option><option>Fonte</option></select>
+<button class="secondary" id="add">Adicionar complemento</button>
+<div id="addonStatus" class="status"></div>
+</section>
+</main>
+<script>
+let lastProject=null;
+const status=document.getElementById('status'), preview=document.getElementById('preview');
+async function requestImage(project){
+  // O servidor seguro /api/generate será conectado na próxima etapa.
+  const response=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(project)});
+  if(!response.ok) throw new Error('O servidor de imagens ainda não está configurado.');
+  const data=await response.json();
+  if(!data.image) throw new Error('O servidor não retornou uma imagem.');
+  preview.innerHTML='';const img=document.createElement('img');img.alt='Imagem da casa Minecraft gerada';img.src=data.image;preview.appendChild(img);
+}
+document.getElementById('generate').addEventListener('click',async()=>{
+ lastProject={name:document.getElementById('name').value||'Meu projeto',style:document.getElementById('style').value,size:document.getElementById('size').value,details:document.getElementById('details').value,extras:document.getElementById('extras').value};
+ status.textContent='Projeto preparado. A conexão segura com o gerador de imagens será configurada na próxima etapa.';
+});
+document.getElementById('add').addEventListener('click',async()=>{
+ const addon=document.getElementById('addon').value, out=document.getElementById('addonStatus');
+ if(!lastProject){out.textContent='Gere ou preencha um projeto primeiro.';return}
+ lastProject.addon=addon;out.textContent='Complemento "'+addon+'" adicionado à descrição do projeto. A atualização da imagem será ativada quando conectarmos o gerador.';
+});
+</script>
+</body>
+</html>
